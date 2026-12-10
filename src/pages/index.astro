@@ -9,22 +9,25 @@ import PostPreview from '../components/PostPreview.astro';
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+const categories = [
+{title:'理財計算',items:[['salary','人工強積金'],['savings','儲蓄目標'],['deposit','定期存款'],['mortgage','按揭供款'],['stock','股票回報']]},
+{title:'生活工具',items:[['discount','折扣計算'],['word-count','中文字數'],['draw','隨機抽籤'],['groups','隨機分組']]},
+{title:'小學溫習',items:[['math','小學數學練習']]}
+];
 ---
 
 <!doctype html>
 <html lang="zh-HK">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title="香港免費工具百寶箱 | ForFunHK" description="免費香港理財計算、生活工具及小學數學互動練習，毋須登入，即開即用。" />
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>🫡 喂，你睇咗未？</h1>
-			<p>
-				<b>ForFunHK</b> — 每日同你追熱話，用廣東話寫有趣文章。
-				科技、生活、網絡迷因、香港大小事，乜都講一餐。
-			</p>
-			<p>最新文章：</p>
+			<h1>香港免費工具百寶箱</h1>
+<p>免費使用 · 毋須登記 · 即開即用</p>
+{categories.map(category=><section><h2>{category.title}</h2><div class="tools">{category.items.map(([id,name])=><a href={'/tools/'+id+'/'}>{name} <span aria-hidden="true">→</span></a>)}</div></section>)}
+<h2>最新趣聞文章</h2>
 			{
 				posts.map((post) => (
 					<PostPreview post={post} />
@@ -40,4 +43,5 @@ const posts = (await getCollection('blog')).sort(
 		font-size: clamp(1.8rem, 5vw, 2.8rem);
 		margin-bottom: 0.5rem;
 	}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:28px}.tools a{border:1px solid #aab4c5;border-radius:12px;padding:16px;color:inherit;text-decoration:none;font-weight:600;display:flex;justify-content:space-between;gap:8px}.tools a:hover{border-color:#3478da;text-decoration:underline}section h2{font-size:1.35rem}
 </style>
