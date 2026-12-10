@@ -1,0 +1,49 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+const tools = [{"id":"salary","title":"人工強積金計算器","description":"估算一般受僱人士每月強積金及扣除強積金後的薪金（未扣薪俸稅）。","fields":[["salary","每月相關入息",30000]]},{"id":"savings","title":"儲蓄目標計算器","description":"以不計利息的方式估算達成儲蓄目標所需月份。","fields":[["goal","目標金額",100000],["initial","現有儲蓄",20000],["monthly","每月儲蓄",5000]]},{"id":"deposit","title":"定期存款利息計算器","description":"以單利及一年365日估算利息，實際以銀行條款為準。","fields":[["principal","本金",100000],["rate","年利率 (%)",3],["days","存款日數",90]]},{"id":"mortgage","title":"按揭供款計算器","description":"以固定年利率及每月等額本息供款估算，不包括其他費用。","fields":[["principal","貸款額",3000000],["rate","年利率 (%)",3.5],["years","還款年期",30]]},{"id":"discount","title":"折扣計算器","description":"輸入原價及折扣百分比，例如75折等於支付原價75%。","fields":[["price","原價",200],["percent","支付原價百分比 (%)",75]]},{"id":"stock","title":"股票回報計算器","description":"計算買賣股票的盈虧及回報率，費用以總額輸入。","fields":[["buy","每股買入價",100],["sell","每股賣出價",120],["shares","股數",100],["fees","買賣總費用",50]]},{"id":"draw","title":"隨機抽籤工具","description":"每行輸入一個選項，按一下隨機抽出一個。","fields":[]},{"id":"groups","title":"隨機分組工具","description":"每行輸入一個名字，隨機打亂後平均分組。","fields":[["count","組數",2]]},{"id":"word-count","title":"中文字數計算器","description":"統計文字中的漢字、英文單詞及不含空白的字元數。","fields":[]},{"id":"math","title":"小學數學練習","description":"隨機產生兩位數以內加減數，減法答案不小於零。","fields":[]}];
+export function getStaticPaths() {
+ const data = [{"id":"salary","title":"人工強積金計算器","description":"估算一般受僱人士每月強積金及扣除強積金後的薪金（未扣薪俸稅）。","fields":[["salary","每月相關入息",30000]]},{"id":"savings","title":"儲蓄目標計算器","description":"以不計利息的方式估算達成儲蓄目標所需月份。","fields":[["goal","目標金額",100000],["initial","現有儲蓄",20000],["monthly","每月儲蓄",5000]]},{"id":"deposit","title":"定期存款利息計算器","description":"以單利及一年365日估算利息，實際以銀行條款為準。","fields":[["principal","本金",100000],["rate","年利率 (%)",3],["days","存款日數",90]]},{"id":"mortgage","title":"按揭供款計算器","description":"以固定年利率及每月等額本息供款估算，不包括其他費用。","fields":[["principal","貸款額",3000000],["rate","年利率 (%)",3.5],["years","還款年期",30]]},{"id":"discount","title":"折扣計算器","description":"輸入原價及折扣百分比，例如75折等於支付原價75%。","fields":[["price","原價",200],["percent","支付原價百分比 (%)",75]]},{"id":"stock","title":"股票回報計算器","description":"計算買賣股票的盈虧及回報率，費用以總額輸入。","fields":[["buy","每股買入價",100],["sell","每股賣出價",120],["shares","股數",100],["fees","買賣總費用",50]]},{"id":"draw","title":"隨機抽籤工具","description":"每行輸入一個選項，按一下隨機抽出一個。","fields":[]},{"id":"groups","title":"隨機分組工具","description":"每行輸入一個名字，隨機打亂後平均分組。","fields":[["count","組數",2]]},{"id":"word-count","title":"中文字數計算器","description":"統計文字中的漢字、英文單詞及不含空白的字元數。","fields":[]},{"id":"math","title":"小學數學練習","description":"隨機產生兩位數以內加減數，減法答案不小於零。","fields":[]}];
+ return data.map(tool=>({params:{id:tool.id},props:{tool,tools:data}}));
+}
+const {tool,tools: related}=Astro.props;
+---
+<html lang="zh-HK"><head><BaseHead title={tool.title+' | ForFunHK'} description={tool.description}/></head><body><Header/><main>
+<a href="/">← 返回工具首頁</a><h1>{tool.title}</h1><p>{tool.description}</p>
+<form id="tool" data-tool={tool.id}>
+{tool.fields.map(([id,label,value])=><label>{label}<input name={id} type="number" min="0" step="any" value={value} required /></label>)}
+{['draw','groups','word-count'].includes(tool.id)&&<label>輸入文字<textarea name="text" rows="6" placeholder="在此輸入文字"></textarea></label>}
+{tool.id==='math'&&<><p id="question" aria-live="polite"></p><label>你的答案<input name="answer" type="number" required step="1"/></label></>}
+<button type="submit">{tool.id==='math'?'提交答案':'計算 / 開始'}</button>
+{tool.id==='math'&&<button type="button" id="next">下一題</button>}
+<output id="result" aria-live="polite"></output>
+</form><h2>使用方法</h2><p>{tool.description} 填寫所需資料後按下按鈕，即可在裝置上取得結果。資料不會由此工具上傳至伺服器。</p>
+<h2>其他免費工具</h2><ul>{related.filter(t=>t.id!==tool.id).map(t=><li><a href={'/tools/'+t.id+'/'}>{t.title}</a></li>)}</ul>
+</main><Footer/>
+<script>
+const form=document.querySelector<HTMLFormElement>('#tool')!;
+const result=document.querySelector<HTMLOutputElement>('#result')!;
+const n=(key:string)=>Number((form.elements.namedItem(key) as HTMLInputElement).value);
+const raw=()=> (form.elements.namedItem('text') as HTMLTextAreaElement).value;
+const lines=()=>raw().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+const money=(v:number)=>new Intl.NumberFormat('zh-HK',{style:'currency',currency:'HKD'}).format(v);
+let answer=0;
+function next(){const a=Math.floor(Math.random()*100),b=Math.floor(Math.random()*100),plus=Math.random()<.5;answer=plus?a+b:Math.abs(a-b);document.querySelector('#question')!.textContent=plus?a+' + '+b+' = ?':Math.max(a,b)+' − '+Math.min(a,b)+' = ?';(form.elements.namedItem('answer') as HTMLInputElement).value='';result.textContent='';}
+if(form.dataset.tool==='math'){next();document.querySelector('#next')!.addEventListener('click',next);}
+form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;let value='';switch(form.dataset.tool){
+case 'salary': value=(()=>{const s=n('salary'),m=s<7100?0:Math.min(s,30000)*.05;return '僱員強積金：'+money(m)+'；扣強積金後：'+money(s-m);})();break;
+case 'savings': value=(()=>{return n('goal')<=n('initial')?'已達標':n('monthly')===0?'每月儲蓄需大於零':Math.ceil((n('goal')-n('initial'))/n('monthly'))+' 個月';})();break;
+case 'deposit': value=(()=>{const i=n('principal')*n('rate')/100*n('days')/365;return '利息：'+money(i)+'；本息：'+money(n('principal')+i);})();break;
+case 'mortgage': value=(()=>{const p=n('principal'),r=n('rate')/1200,t=n('years')*12;if(t<=0)return '年期需大於零';const m=r===0?p/t:p*r/(-Math.expm1(-t*Math.log1p(r)));return '每月供款：'+money(m)+'；總利息：'+money(m*t-p);})();break;
+case 'discount': value=(()=>{if(n('percent')>100)return '百分比不可超過100';const p=n('price')*n('percent')/100;return '折後價：'+money(p)+'；節省：'+money(n('price')-p);})();break;
+case 'stock': value=(()=>{const c=n('buy')*n('shares'),p=n('sell')*n('shares')-c-n('fees');return c<=0?'買入成本需大於零':'淨盈虧：'+money(p)+'；回報率：'+(p/c*100).toFixed(2)+'%';})();break;
+case 'draw': value=(()=>{const a=lines();return a.length?a[Math.floor(Math.random()*a.length)]:'請輸入選項';})();break;
+case 'groups': value=(()=>{const a=lines(),k=n('count');if(!Number.isInteger(k)||k<1||k>a.length)return '組數必須為1至人數之間的整數';for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const g=Array.from({length:k},()=>[]);a.forEach((v,i)=>g[i%k].push(v));return g.map((v,i)=>'第 '+(i+1)+' 組：'+v.join('、')).join('\n');})();break;
+case 'word-count': value=(()=>{const s=raw();return '漢字：'+(s.match(/\p{Script=Han}/gu)||[]).length+'；英文單詞：'+(s.match(/[A-Za-z]+(?:'[A-Za-z]+)*/g)||[]).length+'；非空白字元：'+[...s.replace(/\s/gu,'')].length;})();break;
+case 'math':value=n('answer')===answer?'答對了！按下一題繼續。':'再試一次！';break;
+}result.textContent=value;});
+</script>
+<style>
+form{display:grid;gap:1rem;padding:1.2rem;border:1px solid #b5bdc8;border-radius:14px}label{display:grid;gap:.4rem;font-weight:600}input,textarea,button{font:inherit;padding:.65rem;border:1px solid #8993a3;border-radius:8px;box-sizing:border-box;width:100%}button{background:#174ea6;color:white;cursor:pointer}output{display:block;white-space:pre-wrap;font-weight:700;overflow-wrap:anywhere}output:empty{display:none}#question{font-size:1.7rem;font-weight:700}
+</style></body></html>
